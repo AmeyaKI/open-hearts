@@ -67,6 +67,23 @@ def test_cbench_guard_refuses_pre_b0_partial(tmp_path, monkeypatch):
         cb.run(1, 1, "ours-minority", 50, 20, 1000, 100000, "honest")
 
 
+def test_cbench_moon_mismatch_lines():
+    """Pre-registered 2026-11-07: games in which an ISMCTS seat took >= 20 points are counted,
+    and the means are reported again with those deals left out."""
+    sys.path.insert(0, os.path.join(ROOT, "experiments"))
+    import run_cbench as cb
+    assert cb.MOON_THRESHOLD == 20
+    by_seed = {1: (4.0, 7.0), 2: (10.0, 5.0), 3: (5.0, 7.0), 9: (0.0, 0.0)}   # 9: banked pre-counter
+    ge20 = {1: 0.0, 2: 3.0, 3: 0.0}
+    lines = cb.moon_mismatch_lines(by_seed, ge20)
+    assert len(lines) == 2
+    assert lines[0].startswith("ismcts_ge20_games=3 of 12 (25.0%) deals_touched=1 of 3")
+    assert "our_avg_points=4.5000 ismcts_avg_points=7.0000 margin=2.5000 n=2" in lines[1]
+    assert "margin=0.0000 n=3" in lines[1]                       # all three flagged-capable deals
+    assert cb.moon_mismatch_lines(by_seed, {}) == []             # an old partial: nothing to say
+    assert len(cb.moon_mismatch_lines(by_seed, {1: 0.0, 3: 0.0})) == 1   # nothing touched
+
+
 def test_xinxin_guard_refuses_pre_b0_partial(tmp_path, monkeypatch):
     sys.path.insert(0, os.path.join(ROOT, "experiments"))
     import run_xinxin_match as xm

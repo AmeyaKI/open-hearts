@@ -72,6 +72,21 @@ ROWS = {
     "ours-vs-3heuristic": (5, "ours", "heuristic"),
 }
 NET_ID = {"v5": 5, "v6.1": 61}
+#: Moon-mismatch sensitivity (pre-registered 2026-11-07): a Perilune seat finishing a hand with
+#: this many points or more is counted as a moon shot attempted, whether or not it would have paid.
+MOON_THRESHOLD = 20
+
+
+def perilune_seats(row, rotation):
+    """The seats Perilune's net occupies in one rotation of a row (empty for a row without it)."""
+    _, subject_kind, field_kind = ROWS[row]
+    return [s for s in range(4) if (subject_kind if s == rotation else field_kind) == "perilune"]
+
+
+def ge20_games(row, deal_scores):
+    """Of one deal's four rotations: the games in which any Perilune seat took >= MOON_THRESHOLD."""
+    return sum(1 for rotation, scores in enumerate(deal_scores)
+               if any(scores[s] >= MOON_THRESHOLD for s in perilune_seats(row, rotation)))
 
 
 class _Timed:
@@ -129,9 +144,10 @@ def _make(kind, seed, sink, perilune_player, size):
 
 
 def play_deal(row, net, deal_seed, sink, perilune_player, size=(N_OUTER, N_INNER)):
-    """One deal, four rotations. Returns (subject mean points, per-rotation subject points)."""
+    """One deal, four rotations. Returns (subject mean points, per-rotation subject points,
+    per-rotation scores of all four seats)."""
     row_id, subject_kind, field_kind = ROWS[row]
-    per_rot = []
+    per_rot, all_scores = [], []
     for rotation in range(4):
         state = deal(np.random.default_rng(deal_seed))      # identical cards every rotation
         players, bots = [None] * 4, []
@@ -144,11 +160,12 @@ def play_deal(row, net, deal_seed, sink, perilune_player, size=(N_OUTER, N_INNER
         final = play_game(state, players)
         assert sum(final.scores) == 26, "engine invariant broken"
         per_rot.append(int(final.scores[rotation]))
+        all_scores.append([int(x) for x in final.scores])
         for b in bots:
             sink["fallbacks"] += int(b.fallbacks)
             sink["failed_samples"] += int(b.failed_samples)
             sink["inner_fallbacks"] += int(b.inner_fallbacks)
-    return sum(per_rot) / 4.0, per_rot
+    return sum(per_rot) / 4.0, per_rot, all_scores
 
 
 def worker(name, block_idx, item_indices):
@@ -160,12 +177,13 @@ def worker(name, block_idx, item_indices):
     uses_perilune = "perilune" in ROWS[name][1:]
     perilune_player = adapter.PeriluneRawPlayer(net) if uses_perilune else None
     t0 = time.time()
-    values, rots = [], []
+    values, rots, scores = [], [], []
     for idx in item_indices:
-        v, per_rot = play_deal(name, net, seed_base + idx, sink, perilune_player, size)
+        v, per_rot, all_scores = play_deal(name, net, seed_base + idx, sink, perilune_player, size)
         values.append(v)
         rots.append(per_rot)
-    return {"block_size": BLOCK_SIZE, "values": values, "rotations": rots,
+        scores.append(all_scores)
+    return {"block_size": BLOCK_SIZE, "values": values, "rotations": rots, "scores": scores,
             "seconds": time.time() - t0, "timing": sink}
 
 
@@ -202,6 +220,43 @@ def load_row(row, net, n_deals, tag="", kind=""):
         for k, x in p["timing"].items():
             timing[k] = timing.get(k, 0) + x
     return values, timing
+
+
+def load_scores(row, net, n_deals, tag="", kind=""):
+    """{deal index: [four seats' scores] x 4 rotations} for the banked blocks that carry them."""
+    banked = blockdriver.load_partial(partial_path(row, net, tag, kind), row)
+    out = {}
+    for b, p in (banked or {}).items():
+        bs = int(p["block_size"])
+        for j, sc in enumerate(p.get("scores", [])):
+            if b * bs + j < n_deals:
+                out[b * bs + j] = sc
+    return out
+
+
+def moon_mismatch_line(row, values, scores):
+    """The pre-registered sensitivity line for one row, or None when the row has no Perilune seat
+    (or no banked scores). `values` and `scores` are indexed by deal."""
+    if not perilune_seats(row, 0) and not perilune_seats(row, 1):
+        return None
+    deals = sorted(set(values) & set(scores))
+    if not deals:
+        return None
+    flags = {i: ge20_games(row, scores[i]) for i in deals}
+    games = sum(flags.values())
+    touched = sum(1 for g in flags.values() if g)
+    head = (f"    moon-mismatch [{row}]: games with a Perilune seat >= {MOON_THRESHOLD} points "
+            f"{games} of {4 * len(deals)} ({100.0 * games / (4 * len(deals)):.1f}%); deals touched "
+            f"{touched} of {len(deals)}")
+    keep = np.array([values[i] for i in deals if not flags[i]])
+    if touched == 0 or len(keep) < 2:
+        return head + ("; nothing to exclude" if touched == 0 else "; too few deals left to exclude")
+    allv = np.array([values[i] for i in deals])
+    m_all = float(np.mean((26.0 - allv) / 3.0 - allv))
+    mm, mlo, mhi = bootstrap_ci((26.0 - keep) / 3.0 - keep)
+    sm, slo, shi = bootstrap_ci(keep)
+    return (head + f"; excluding them (n={len(keep)}): subject {_fmt(sm, slo, shi)}  field-subject "
+            f"{mm:+.3f} ({mlo:+.3f}, {mhi:+.3f})  shift vs all deals {mm - m_all:+.3f}")
 
 
 def _fmt(mean, lo, hi):
@@ -241,6 +296,9 @@ def report(net, n_deals, tag="", kind="", out_path=None):
                      f"[{'; '.join(cost) or 'no timed seats'}]  fallbacks="
                      f"{timing.get('fallbacks', 0)}/{timing.get('failed_samples', 0)}/"
                      f"{timing.get('inner_fallbacks', 0)}")
+        moon = moon_mismatch_line(row, values, load_scores(row, net, n_deals, tag, kind))
+        if moon:
+            lines.append(moon)
     pairs = [("perilune-vs-3heuristic", "ours-vs-3heuristic",
               "common yardstick: Perilune minus ours, each alone against three heuristics "
               "(positive = ours better)"),

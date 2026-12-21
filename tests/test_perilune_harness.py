@@ -55,9 +55,11 @@ def test_play_deal_every_row_is_deterministic_and_counts_decisions(row):
         sink = _sink()
         out.append(rm.play_deal(row, "v5", 1_000_123, sink, player, SMALL))
     assert out[0] == out[1]
-    mean, per_rot = out[0]
+    mean, per_rot, scores = out[0]
     assert len(per_rot) == 4 and all(0 <= p <= 26 for p in per_rot)
     assert mean == sum(per_rot) / 4.0
+    assert len(scores) == 4 and all(len(sc) == 4 and sum(sc) == 26 for sc in scores)
+    assert [scores[r][r] for r in range(4)] == per_rot      # the subject sits at seat = rotation
     _, subject, field = rm.ROWS[row]
     want = {"ours": 0, "perilune": 0, "heuristic": 0}
     want[subject] += 4 * 13
@@ -87,11 +89,44 @@ def test_match_rows_run_through_the_pool_resume_and_refuse_a_foreign_header(tmp_
     assert "common yardstick" in text and "against three Perilune seats" in text
     for r in rows:
         assert r in text
+    # moon-mismatch sensitivity: one line per row that seats Perilune, none for the row without it
+    for r in rows:
+        assert (f"moon-mismatch [{r}]" in text) == ("perilune" in r)
+    banked = rm.load_scores(rows[0], "v5", 2, kind="_t")
+    assert sorted(banked) == [0, 1] and all(sum(sc) == 26 for d in banked.values() for sc in d)
 
     with pytest.raises(SystemExit, match="header mismatch"):        # other net, same file name
         rm.ensure_header(rm.partial_path(rows[0], "v5", kind="_t"), rows[0], "v6.1", SMALL)
     with pytest.raises(SystemExit, match="header mismatch"):        # shipped size vs toy partial
         rm.ensure_header(rm.partial_path(rows[0], "v5", kind="_t"), rows[0], "v5")
+
+
+def test_moon_mismatch_counter_on_hand_built_scores():
+    """Pre-registered 2026-11-07: a game counts when ANY Perilune seat ends with >= 20 points."""
+    assert rm.MOON_THRESHOLD == 20
+    # ours-vs-3perilune: Perilune holds every seat except seat = rotation
+    assert rm.perilune_seats("ours-vs-3perilune", 2) == [0, 1, 3]
+    assert rm.perilune_seats("perilune-vs-3ours", 2) == [2]
+    assert rm.perilune_seats("ours-vs-3heuristic", 0) == []
+    deal = [[20, 2, 2, 2],      # rotation 0: the 20 is OUR seat -> not counted
+            [20, 2, 2, 2],      # rotation 1: seat 0 is a Perilune seat -> counted
+            [3, 3, 19, 1],      # 19 is below the threshold
+            [0, 26, 0, 0]]      # a full 26 by a Perilune seat -> counted
+    assert rm.ge20_games("ours-vs-3perilune", deal) == 2
+    assert rm.ge20_games("perilune-vs-3ours", deal) == 1      # only rotation 0 (their seat took 20)
+    assert rm.ge20_games("ours-vs-3heuristic", deal) == 0
+    clean = [[6, 7, 6, 7]] * 4
+    values = {0: 20.0, 1: 6.0, 2: 6.0, 3: 7.0}                # subject means per deal
+    scores = {0: deal, 1: clean, 2: clean, 3: clean}
+    line = rm.moon_mismatch_line("ours-vs-3perilune", values, scores)
+    assert "2 of 16 (12.5%)" in line and "deals touched 1 of 4" in line and "(n=3)" in line
+    # margin on all deals = mean((26-v)/3 - v); without deal 0 it is larger by a known amount
+    all_m = np.mean([(26 - v) / 3 - v for v in values.values()])
+    kept_m = np.mean([(26 - v) / 3 - v for k, v in values.items() if k != 0])
+    assert f"shift vs all deals {kept_m - all_m:+.3f}" in line
+    assert rm.moon_mismatch_line("ours-vs-3heuristic", values, scores) is None
+    assert "nothing to exclude" in rm.moon_mismatch_line("ours-vs-3perilune",
+                                                         {1: 6.0, 2: 6.0}, scores)
 
 
 # ------------------------------------------------------------------ Tier 0

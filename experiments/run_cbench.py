@@ -54,6 +54,10 @@ os.makedirs(RESULTS, exist_ok=True)
 SEED_BASE = 100000
 N_OUTER_DEFAULT = 50
 N_INNER_DEFAULT = 20
+#: Moon-mismatch sensitivity (pre-registered 2026-11-07): OpenSpiel's ISMCTS scores the moon
+#: internally while the match never rescores, so an ISMCTS seat finishing a hand with this many
+#: points or more is counted as a shot attempted. Banked per deal as `ge20@<seed> <games of 4>`.
+MOON_THRESHOLD = 20
 MAX_SIMULATIONS_DEFAULT = 1000
 
 
@@ -192,6 +196,31 @@ def play_one_game(deal_seed, our_seat_positions, n_outer, n_inner, max_simulatio
     return points, our_times, ismcts_times, diag
 
 
+def moon_mismatch_lines(by_seed, ge20):
+    """Report lines for the pre-registered sensitivity: how often an ISMCTS seat finished a hand
+    with >= MOON_THRESHOLD points, and the means with those deals left out. `by_seed` maps a deal
+    seed to (our points, ismcts points); `ge20` maps it to the games (of 4) that were flagged.
+    Deals banked before the counter existed carry no flag and are left out of both lines."""
+    seeds = sorted(set(by_seed) & set(ge20))
+    if not seeds:
+        return []
+    games = int(sum(ge20[s] for s in seeds))
+    touched = sum(1 for s in seeds if ge20[s])
+    out = [f"ismcts_ge{MOON_THRESHOLD}_games={games} of {4 * len(seeds)} "
+           f"({100.0 * games / (4 * len(seeds)):.1f}%) deals_touched={touched} of {len(seeds)}  "
+           f"[moon-mismatch sensitivity: games in which an ISMCTS seat took >= {MOON_THRESHOLD} points]\n"]
+    keep = [s for s in seeds if not ge20[s]]
+    if touched and keep:
+        o = statistics.mean(by_seed[s][0] for s in keep)
+        i = statistics.mean(by_seed[s][1] for s in keep)
+        o_all = statistics.mean(by_seed[s][0] for s in seeds)
+        i_all = statistics.mean(by_seed[s][1] for s in seeds)
+        out.append(f"excluding_those_deals our_avg_points={o:.4f} ismcts_avg_points={i:.4f} "
+                   f"margin={i - o:.4f} n={len(keep)}  (all flagged-capable deals: margin="
+                   f"{i_all - o_all:.4f} n={len(seeds)})\n")
+    return out
+
+
 def direction_of(config_id):
     return config_id[0]
 
@@ -201,7 +230,7 @@ def play_one_deal_rotated(deal_seed, direction, n_outer, n_inner, max_simulation
     Returns (our_avg_points, ismcts_avg_points, our_times, ismcts_times)."""
     our_total, ismcts_total = 0.0, 0.0
     our_times, ismcts_times = [], []
-    diag = {"n_evaluate": 0, "n_inconsistent": 0, "n_illegal_replays": 0}
+    diag = {"n_evaluate": 0, "n_inconsistent": 0, "n_illegal_replays": 0, "n_ge20_games": 0}
     for rotation in range(4):
         if direction == "ours-minority":
             our_seats = {rotation}
@@ -212,10 +241,11 @@ def play_one_deal_rotated(deal_seed, direction, n_outer, n_inner, max_simulation
         config_id = (direction, rotation)
         points, ot, it, dg = play_one_game(deal_seed, our_seats, n_outer, n_inner,
                                            max_simulations, config_id, bot_kind)
-        for k in diag:
+        for k in dg:
             diag[k] += dg[k]
         our_pts = sum(points[s] for s in our_seats) / len(our_seats)
         ismcts_seats = set(range(4)) - our_seats
+        diag["n_ge20_games"] += int(any(points[s] >= MOON_THRESHOLD for s in ismcts_seats))
         ismcts_pts = sum(points[s] for s in ismcts_seats) / len(ismcts_seats)
         our_total += our_pts
         ismcts_total += ismcts_pts
@@ -316,11 +346,13 @@ def run(n_deals, workers, direction, n_outer, n_inner, max_simulations, seed_bas
             f.write(header)
 
     to_run = [s for s in deal_seeds if f"our@{s}" not in banked]
-    print(f"[cbench] {len(banked)//2 if banked else 0} deals already banked; "
+    print(f"[cbench] {sum(1 for k in banked if k.startswith('our@'))} deals already banked; "
           f"{len(to_run)} to run with {workers} worker(s)")
 
     our_times_all, ismcts_times_all = [], []
     our_pts_all, ismcts_pts_all = [], []
+    by_seed = {}                 # seed -> (our points, ismcts points), for the moon-mismatch lines
+    ge20 = {s: banked[f"ge20@{s}"] for s in deal_seeds if f"ge20@{s}" in banked}
     diag_all = {"n_evaluate": 0, "n_inconsistent": 0, "n_illegal_replays": 0}   # B1 report-only diagnostic
 
     # Pre-existing banked results (for the final report)
@@ -328,6 +360,7 @@ def run(n_deals, workers, direction, n_outer, n_inner, max_simulations, seed_bas
         if f"our@{s}" in banked and f"ismcts@{s}" in banked:
             our_pts_all.append(banked[f"our@{s}"])
             ismcts_pts_all.append(banked[f"ismcts@{s}"])
+            by_seed[s] = (banked[f"our@{s}"], banked[f"ismcts@{s}"])
 
     t_start = time.perf_counter()
     if workers <= 1:
@@ -336,8 +369,11 @@ def run(n_deals, workers, direction, n_outer, n_inner, max_simulations, seed_bas
                 s, direction, n_outer, n_inner, max_simulations, bot_kind)
             for k in diag_all:
                 diag_all[k] += dg[k]
+            _append_partial(partial_path, f"ge20@{s}", dg["n_ge20_games"])
             _append_partial(partial_path, f"our@{s}", our_pts)
             _append_partial(partial_path, f"ismcts@{s}", ismcts_pts)
+            ge20[s] = dg["n_ge20_games"]
+            by_seed[s] = (our_pts, ismcts_pts)
             our_pts_all.append(our_pts)
             ismcts_pts_all.append(ismcts_pts)
             our_times_all.extend(ot)
@@ -352,8 +388,11 @@ def run(n_deals, workers, direction, n_outer, n_inner, max_simulations, seed_bas
                 our_pts, ismcts_pts, ot, it, dg = fut.result()
                 for k in diag_all:
                     diag_all[k] += dg[k]
+                _append_partial(partial_path, f"ge20@{s}", dg["n_ge20_games"])
                 _append_partial(partial_path, f"our@{s}", our_pts)
                 _append_partial(partial_path, f"ismcts@{s}", ismcts_pts)
+                ge20[s] = dg["n_ge20_games"]
+                by_seed[s] = (our_pts, ismcts_pts)
                 our_pts_all.append(our_pts)
                 ismcts_pts_all.append(ismcts_pts)
                 our_times_all.extend(ot)
@@ -392,6 +431,7 @@ def run(n_deals, workers, direction, n_outer, n_inner, max_simulations, seed_bas
                      f"{diag_all['n_evaluate']} evaluate calls "
                      f"({100.0 * diag_all['n_inconsistent'] / diag_all['n_evaluate']:.1f}%), "
                      f"illegal_recorded_plays={diag_all['n_illegal_replays']}  [B1 report-only diagnostic]\n")
+    lines.extend(moon_mismatch_lines(by_seed, ge20))
     with open(final_path, "w") as f:
         f.writelines(lines)
     print("".join(lines))
