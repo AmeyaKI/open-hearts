@@ -2,7 +2,7 @@
 
 This file lists every external or synthetic opponent that any open-hearts claim rests on, with exactly what it is and how far its numbers can be trusted; it has been maintained since 2026-09-26, and gaps are written as gaps. **Rule: no external claim leaves the repo unless its opponent has an entry here, and the claim uses that entry's canonical wording.** Unless stated otherwise, every entry uses **no-pass / no-moon Hearts** (`hearts(pass_cards=False, qs_breaks_hearts=False)` in OpenSpiel terms; standard per-trick scoring, Q♠ = 13, 2♣ leads trick 1, no shoot-the-moon rescoring). Points are per seat-hand, lower is better, and a 4-seat hand sums to 26.
 
-Last reviewed: 2026-09-29.
+Last reviewed: 2026-09-29. Updated 2026-12-28 with the December 2026 follow-up rows for the domain-aware ISMCTS rungs.
 
 ## Summary
 
@@ -25,7 +25,7 @@ Last reviewed: 2026-09-29.
 |---|---|
 | Machine | one Apple M5 Max (18 cores, 128 GB), macOS 26.6.2 — the only valid bench: x86 fails the project's bitwise tripwires by 1 ULP (ci-probe branch) |
 | Project venv | Python 3.12.4, numpy 2.4.6, numba 0.66.0 (fused kernel bitwise-gated against the Python path) |
-| pyspiel venv (C-bench, xinxin) | Python 3.12.12, numpy 2.5.3, open_spiel 2.0.2 built from source (google-deepmind/open_spiel @ 4840189, 2026-08-31) with `OPEN_SPIEL_BUILD_WITH_XINXIN=ON`; recipe `scripts/build_xinxin.sh`; rebuilt per session (scratch venvs do not persist) |
+| pyspiel venv (C-bench, xinxin) | Python 3.12.12, numpy 2.5.3, open_spiel 2.0.2 built from source (google-deepmind/open_spiel @ 4840189, 2026-08-31) with `OPEN_SPIEL_BUILD_WITH_XINXIN=ON`; recipe `scripts/build_xinxin.sh`; rebuilt per session through September 2026. The December 2026 rows used a rebuild at open_spiel @ 4956843, on which 36 deals of the stable-seed stock row were replayed twice and matched the September record on every deal |
 | Seeds | Deals: `seed_base + i` (100000+ for banked rows; probes/smokes ≥ 900000). Our seat rngs since 2026-09-26 (B0): `openhearts.eval.seeds.bench_seat_seed` (SplitMix64 `derive_seed`, domain 6, harness id 1 = C-bench, 2 = xinxin; header token `seeds=stable-v1`). **Rows banked before 2026-09-26 used Python's per-process-salted `hash()` for seat seeds: honest samples, not game-replayable.** Internal harnesses (ablation5/7/7c, exploit) use `numpy.default_rng([config_id, block])` or `derive_seed`, which are stable. |
 | Statistics | Paired per-deal differences on identical deal seeds, 4 rotations (or 14 seatings), percentile bootstrap 95% CI over deals (`openhearts.eval.stats.bootstrap_ci`); Wilcoxon signed-rank reported where the literature uses it. Deal pairing removes deal luck; it does NOT pair search dice across bots (each bot has its own seat stream). |
 
@@ -119,7 +119,16 @@ The product name **TallyHearts** (2026-11-06) refers to the shipped honest-FULL 
   | equal compute | 5.323 | 6.892 |
 - **Caveats:**
   - **Disclosed baseline flaws inherited from OpenSpiel:** moon-rule returns in the stock/tuned rungs; a resampler that ignores discard-implied voids in every rung (≈38% of evaluated worlds impossible).
-  - Rungs 2–3 ran at c=0.5; c=2.0 variants not yet run.
+  - Rungs 2–3 ran at c=0.5, which rung 1 showed to be worse than the stock value under random rollouts.
+- **Follow-up at the stock exploration constant** (2026-12-21, c=2.0, 200 deals 100000–100199, ours-minority, `seeds=stable-v1`; all other settings as rungs 2 and 3):
+
+  | Rung | Sims | Ours | ISMCTS | Margin |
+  |---|---|---|---|---|
+  | 2 at c=2.0 (heuristic rollout) | 2,000 | 5.921 (5.556, 6.295) | 6.693 (6.568, 6.815) | 0.772 (0.273, 1.258) |
+  | 3 at c=2.0 (rollout + prior) | 1,200 | 6.015 (5.660, 6.375) | 6.662 (6.542, 6.780) | 0.647 (0.167, 1.120) |
+
+  - Paired on the same 200 deals against the c=0.5 rows, the ISMCTS seats' score changed by −0.120 (−0.280, +0.043) and −0.155 (−0.310, +0.001): not significant, the second on the boundary.
+  - **The 500-deal c=0.5 rows remain the canonical reference and the canonical wording is unchanged.** Read with the follow-up, the margin over the strongest fair version of this opponent at about four times our compute is between about 0.65 and 1.10; the 200-deal intervals are wide.
 - **Compositions and tests:** ours-minority (1v3) rotated only; `tests/test_b1_evaluators.py` (9, pyspiel venv), including byte-identity of the stock rung at defaults.
 
 ### xinxin (Sturtevant)

@@ -645,7 +645,7 @@ Paired changes in the ISMCTS seats' score from rung to rung (a higher score is w
 
 **Two flaws in the stock baseline, disclosed.** OpenSpiel's terminal returns apply the shoot-the-moon bonus even on the no-moon variant, so the stock rungs search with a slightly wrong objective; the heuristic rungs use the correct no-moon values. OpenSpiel's world resampler also ignores voids revealed by discards, so about 38% of the worlds the heuristic rungs evaluated were impossible given the play so far. Repairing the resampler would amount to building a different algorithm and was left as future work.
 
-**Limits.** Rungs 2 and 3 ran at the tuned exploration constant, which rung 1 showed to be worse than the stock value under random rollouts, so the strongest fair opponent may be slightly stronger than measured; a follow-up at the stock value is planned and has not been run. The wall-clock matches drifted in the opponent's favour by 21% (rung 2), 5% (rung 3) and 15% (rung 3e). The comparison covers one seating, one variant and one machine. TallyHearts ran on the unfused path in this harness, which makes decisions bitwise-identical to the shipped fused bot.
+**Limits.** Rungs 2 and 3 ran at the tuned exploration constant, which rung 1 showed to be worse than the stock value under random rollouts, so the strongest fair opponent may be slightly stronger than measured; a follow-up at the stock value was run in December 2026 and is recorded below. The wall-clock matches drifted in the opponent's favour by 21% (rung 2), 5% (rung 3) and 15% (rung 3e). The comparison covers one seating, one variant and one machine. TallyHearts ran on the unfused path in this harness, which makes decisions bitwise-identical to the shipped fused bot.
 
 ## The browser table (November 2026)
 
@@ -679,6 +679,49 @@ The bots that can be seated are TallyHearts, the beginner heuristic, a random pl
 **Tests.** 17 server tests and 36 explanation tests (`tests/test_table_server.py`, `tests/test_table_explain.py`). The table calls the existing player, belief table and search without modifying them, so every benchmark number in this log stands unchanged.
 
 **Status and limits.** No human-play data has been collected. A first hand at a real table is planned and has not been played. The table plays the same no-pass, no-moon variant as every benchmark. The expected points shown are averages over sampled worlds: estimates, not guarantees. The server holds one table and is meant to run on the player's own machine.
+
+## The stock-exploration follow-up and the technical report (December 2026)
+
+### The domain-aware ISMCTS opponent at OpenSpiel's stock exploration constant (2026-12-21)
+
+**Why.** The September ladder ran its two strongest rungs at the exploration constant chosen on the tuning deals (c = 0.5), which the ladder itself showed to be worse than the stock value under random rollouts. The strongest fair version of that opponent might therefore have been slightly stronger than the one measured. This follow-up re-runs rungs 2 and 3 at the stock value (c = 2.0) with everything else unchanged.
+
+**Replay check first.** The OpenSpiel environment was rebuilt for these runs. Before either row, 36 deals of the September stable-seed stock match were replayed in two separate processes. Both replays were identical to each other and to the September record on every deal.
+
+**Result.** 200 deals (the first 200 of the September 500), one TallyHearts seat against three ISMCTS seats:
+
+| Rung | ISMCTS configuration | Deals | TallyHearts | ISMCTS seats | Margin |
+|---|---|---|---|---|---|
+| 2 (September) | Heuristic rollout, c = 0.5, 2,000 simulations | 500 | 5.696 (5.465, 5.924) | 6.768 (6.692, 6.845) | 1.072 (0.769, 1.379) |
+| 2 at stock c | Heuristic rollout, c = 2.0, 2,000 simulations | 200 | 5.921 (5.556, 6.295) | 6.693 (6.568, 6.815) | **0.772 (0.273, 1.258)** |
+| 3 (September) | Rollout and prior, c = 0.5, 1,200 simulations | 500 | 5.672 (5.452, 5.896) | 6.776 (6.701, 6.849) | 1.104 (0.805, 1.398) |
+| 3 at stock c | Rollout and prior, c = 2.0, 1,200 simulations | 200 | 6.015 (5.660, 6.375) | 6.662 (6.542, 6.780) | **0.647 (0.167, 1.120)** |
+
+Paired on the same 200 deals, stock c minus tuned c:
+
+| Rung | ISMCTS seats | TallyHearts | Margin |
+|---|---|---|---|
+| 2 | −0.120 (−0.280, +0.043) | +0.359 (−0.130, +0.839) | −0.478 (−1.118, +0.173) |
+| 3 | −0.155 (−0.310, +0.001) | +0.465 (−0.003, +0.931) | −0.620 (−1.242, +0.003) |
+
+On these 200 deals the September margins were 1.250 and 1.267, above their 500-deal means.
+
+**Against pre-registration.**
+
+1. *TallyHearts stays ahead on both rows, with intervals excluding zero*: **met.**
+2. *The ISMCTS seats' score changes by no more than 0.20, with an interval including zero*: **met on both**, on rung 3 only just (upper bound +0.001). The guessed direction, that the stock constant suits ISMCTS better once the rollout has card sense, was right on both rows.
+3. *Margins between 0.6 and 1.5*: **met** (0.77 and 0.65).
+4. *Games in which an ISMCTS seat finishes on 20 or more points make up under 3% of games*: **falsified.** The figures were 25.8% and 26.6% (206 and 213 of 800 games).
+
+**Verdict.** Under the rule fixed before the runs, neither stock-c row is significantly better for ISMCTS than its tuned row, so the 500-deal rows stay the canonical reference and the canonical wording is unchanged. Both rows move in the same direction and one sits on the boundary, so the margin over the strongest fair version of this opponent is best read as between about 0.65 and 1.10 at roughly four times TallyHearts's compute. Extending the two rows to 500 deals would narrow that range and has not been run.
+
+**A planned check that was dropped.** The 20-point count in item 4 was planned as a sign of play shaped by the moon rule, with each margin to be reported again after removing the deals it touched. It does not measure that. Players with no notion of the moon finish on 20 or more in about 10% of their hands, which across three seats is roughly a quarter of games, and this opponent's search already uses no-moon values. Removing the touched deals removes the opponent's worst hands. The margins with those deals removed were −0.092 (−0.838, +0.621) on 80 deals and −0.133 (−0.822, +0.525) on 75. They are recorded here and are not used. Both external match harnesses now bank this count per deal.
+
+**Limits.** 200 deals resolve about ±0.5 on a margin. One seating, one variant, one machine.
+
+### The technical report (2026-12-23)
+
+[`docs/REPORT.md`](REPORT.md) is a self-contained writeup of the project to date: how TallyHearts decides, the results against search-based and rule-based opponents, the attempts that did not help, the predictions that failed, and the limits of every claim. Every number in it is drawn from this log and the benchmark registry. It introduces no new measurement.
 
 ## Known limitations
 
