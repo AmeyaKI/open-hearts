@@ -120,6 +120,7 @@ OPENHEARTS_NO_JIT=1 python -m pytest -q  # pure-Python reference paths
 
 ## Further reading
 
+- **[Technical report](docs/REPORT.md)**: the self-contained writeup. How TallyHearts decides, what it beats, what did not help, and the limits of every claim.
 - **[Research log](docs/RESEARCH_LOG.md)**: the complete record, phase by phase, with every result table, chart, null result and known limitation.
 - **[Benchmark registry](docs/BENCHMARK_REGISTRY.md)**: every opponent, exactly how it was configured, and the approved wording for each result.
 - **[Experiments index](experiments/README.md)**: which script produced which result.

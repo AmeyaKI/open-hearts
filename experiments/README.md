@@ -91,4 +91,5 @@ Most scripts are run from the repository root, for example `.venv/bin/python exp
 | Script | What it does |
 |---|---|
 | [`watchdog.py`](watchdog.py) | Watches long-run checkpoint files from outside the run and only logs stalls, never killing anything. |
+| [`plot_report_margins.py`](plot_report_margins.py) | Draws the summary chart in the [technical report](../docs/REPORT.md) from the margins quoted there. |
 | [`probe_blocks.py`](probe_blocks.py) | Measures whether smaller checkpoint blocks reduce idle-core tail time in parallel runs. |

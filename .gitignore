@@ -17,6 +17,7 @@ tests/test_cpp_gate.py
 src/openhearts/engine/backend.py
 *.so
 !docs/BENCHMARK_REGISTRY.md
+!docs/REPORT.md
 !experiments/README.md
 # external opponent checkouts + released weights (scripts/build_perilune.sh)
 external/
