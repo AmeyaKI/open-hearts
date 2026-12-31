@@ -45,8 +45,8 @@ construct, no seed needed), `bot_factory()` is called once per game in
 and per-game rngs derive from `run_ablation._game_seed(config_id, deal_seed,
 rotation)`.
 
-Budget rule (PHASE4_PLAN Global Constraints): --probe first (5 deals, ALL
-rows). Row 1 and row 3's s/game feed the equal-time tuning (the lead adjusts
+Budget rule: --probe first (5 deals, ALL
+rows). Row 1 and row 3's s/game feed the equal-time tuning (adjust
 --eqt-outer/--eqt-inner so row 3's projected s/game is within +-20% of row
 1's before the full run). Budget projection is total worker-seconds DIVIDED
 BY the worker count vs the 2h cap -- ablation2's main() forgot this division;
@@ -534,8 +534,8 @@ def main():
         print(f"[probe] {note}", flush=True)
         if projected_wall > BUDGET_SECONDS:
             print(f"\nSTOP: even 250 deals projects "
-                  f"{projected_wall/3600:.2f}h, over the 2h budget. Per the "
-                  "plan the lead must consult the owner. Nothing has been "
+                  f"{projected_wall/3600:.2f}h, over the 2h budget. Review "
+                  "the budget before running. Nothing has been "
                   "run.", flush=True)
             return
 

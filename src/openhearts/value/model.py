@@ -1,8 +1,8 @@
 """Value-net definition + training loop (Phase 4 Task 3). TORCH ONLY.
 
 This is the one module in `openhearts` that imports torch, and it is a
-TRAINING-TIME module: nothing on the play path may import it (see
-PHASE4_PLAN.md Task 0). `openhearts.value/__init__.py` deliberately does not
+TRAINING-TIME module: nothing on the play path may import it.
+`openhearts.value/__init__.py` deliberately does not
 import it, so `import openhearts` works in a torch-free install. Weights leave
 here as a flat float64 `.npz` (`export_npz`) and are read back by the
 torch-free `npz_io.load_npz` / Task 4's numba kernel.

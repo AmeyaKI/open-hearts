@@ -126,7 +126,7 @@ def _assert_legal_continuation(before: GameState, after: GameState):
 # (a) REDUCTION: one-hot heuristic-match distribution == heuristic playout
 # --------------------------------------------------------------------------
 def test_reduction_playout_to_end(generic):
-    """Pre-registered reduction test (PHASE5_PLAN Task 6, playout wiring)."""
+    """Pre-registered reduction test (playout wiring)."""
     n = 0
     for seed in range(30):
         for st in _states_along_a_game(seed, every=4):

@@ -43,8 +43,8 @@ iteration order (seeds outer, rotations inner).
 Budget rule (PHASE23_PLAN Global Constraints): timing probe first (5 deals,
 honest-FULL). Target 500 deals; if the projected total exceeds 2h, drop to
 250 deals and say so prominently in the output file; if 250 is still
-projected over 2h, print a STOP message and exit WITHOUT running (the lead
-consults the owner) -- the bridge row is cheap and always runs at whatever
+projected over 2h, print a STOP message and exit WITHOUT running (whether
+to proceed is a human decision) -- the bridge row is cheap and always runs at whatever
 deal count is chosen for the honest rows.
 
 Usage:
@@ -618,7 +618,7 @@ def run_choice_only(args):
         if projected / args.workers > BUDGET_SECONDS:
             print(f"\nSTOP: even 250 deals projects "
                   f"{projected/args.workers/3600:.2f}h, over the 2h budget. "
-                  "Per the plan the lead must consult the owner. Nothing has "
+                  "Review the budget before running. Nothing has "
                   "been run.", flush=True)
             return
 
@@ -687,8 +687,8 @@ def main():
               f"{projected/3600:.2f}h", flush=True)
         if projected > BUDGET_SECONDS:
             print(f"\nSTOP: even 250 deals projects {projected/3600:.2f}h, "
-                  "over the 2h budget. Per the plan, the lead must consult "
-                  "the owner before running. Nothing has been run.",
+                  "over the 2h budget. Review the budget "
+                  "before running. Nothing has been run.",
                   flush=True)
             return
 

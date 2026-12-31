@@ -80,7 +80,7 @@ silently irrelevant. ``horizon=0`` is therefore not "honest search with a
 cheap evaluator" -- it is Phase-1 determinized search with a cheap evaluator.
 Any row run at horizon 0 must be labelled that way.
 
-Where the fusion boundary is (efficiency discipline, PHASE4_PLAN (d))
+Where the fusion boundary is (efficiency discipline)
 ---------------------------------------------------------------------
 ``_eval_worlds`` is a single ``@njit`` entry that, for ONE candidate card,
 takes the WHOLE batch of imagined worlds and does apply-card -> truncated

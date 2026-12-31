@@ -1,5 +1,4 @@
-"""Gates for the Phase-7A expert population (PHASE7_PLAN.md 7A-1 spec §3-§4,
-G5 plus the schema/seed/split/wall contracts).
+"""Gates for the expert population (G5 plus the schema/seed/split/wall contracts).
 
 Pre-registered floors (frozen 2026-09-05, before any measurement):
   (i)   mean pairwise greedy disagreement over 100 seeded train pairs >= 0.12

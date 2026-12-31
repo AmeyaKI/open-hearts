@@ -1,4 +1,4 @@
-"""B1 (ROADMAP post-Phase-7 program): domain-aware evaluators for OpenSpiel's ISMCTS.
+"""Domain-aware evaluators for OpenSpiel's ISMCTS (the ISMCTS ladder in docs/RESEARCH_LOG.md).
 
 OpenSpiel's `ISMCTSBot` takes an `Evaluator` with two hooks -- `evaluate(state)`
 (value of a determinized full-information state, one number per seat, in the
@@ -48,7 +48,7 @@ def _play_unchecked(m: GameState, card: int) -> bool:
     illegal in the resampled world (a heart discarded on trick 1 by a seat that
     now holds clubs; a non-follow by a seat that now holds the led suit). The
     stock ISMCTS searches those worlds too; we evaluate the world we are given
-    and COUNT the inconsistency (report-only diagnostic, PHASE7_PLAN.md B1)."""
+    and COUNT the inconsistency (report-only diagnostic)."""
     from openhearts.engine.game import legal_moves, trick_winner, trick_points
     seat = m.to_play
     legal = legal_moves(m.hands[seat], tuple(m.current_trick), m.hearts_broken, m.trick_number)

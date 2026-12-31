@@ -38,7 +38,7 @@ WHAT RUNS AT EACH SETTING
 (c) RARE-MOMENT CONDITIONALS (Global Constraints: "value that lives in rare
     moments dilutes to invisibility in overall averages").  See RARE MOMENTS.
 
-WHY THE PROFILER IS RETRAINED FIRST (the lead's design addition).  Both
+WHY THE PROFILER IS RETRAINED FIRST (a design addition).  Both
 profiled rows load the v2 nets from `results/profiler_train_v2/`, trained by
 `train_profiler.py --v2` on a 25/25/25/25 habit mix of v2 TRAIN personalities.
 Scoring the Phase-5 net here would measure model STALENESS (it never saw the
@@ -214,7 +214,7 @@ NUM_TRICKS = guessing.NUM_TRICKS
 TABLE_SALT = 777
 
 BREAK_EVEN = 6.5
-READING_LIVES_THRESHOLD = 0.3  # pts/hand; PHASE6_PLAN Task A2 decision rule
+READING_LIVES_THRESHOLD = 0.3  # pts/hand; the pre-registered decision rule
 
 PRE_REGISTERED = [
     "reading value (ORACLE - honest-FULL, paired) increases monotonically "
@@ -992,15 +992,15 @@ def build_report(smoke=False):
           f"{g['CHOICE-strict']['collapse_frac']:>17.4f}")
     A("")
     A("#" * 74)
-    A("## PRE-REGISTERED EXPECTATIONS (PHASE6_PLAN Task A2 + the lead's "
-      "additions), stated VERBATIM")
+    A("## PRE-REGISTERED EXPECTATIONS, "
+      "stated VERBATIM")
     verdicts = _judge(data, have)
     for text, ok, note in verdicts:
         A(f"##  [{'PASS' if ok else 'FAIL' if ok is False else 'N/A '}] {text}")
         A(f"##        {note}")
     A("#" * 74)
     A("")
-    A("## DECISION RULE (pre-registered, PHASE6_PLAN Task A2)")
+    A("## DECISION RULE (pre-registered)")
     A("##  reading value at H0-H1 >= ~0.3 pts/hand -> reading machinery LIVES")
     A("##  reading value < 0.3 EVERYWHERE, rare-moment slices included -> "
       "reading machinery is RETIRED from the main line (archived, not "
@@ -1119,7 +1119,7 @@ def _verdict_line(data, have):
     lives = best >= READING_LIVES_THRESHOLD
     return (f"##  VERDICT: best H0/H1 reading value (overall or rare-moment) "
             f"= {best:+.3f} pts/hand -> reading "
-            f"{'LIVES' if lives else 'RETIRED (pending owner review)'}"
+            f"{'LIVES' if lives else 'RETIRED (pending review)'}"
             + ("" if len(have) == 4 else
                "   [PROVISIONAL: not all four settings present]"))
 
@@ -1256,8 +1256,8 @@ def main():
     _t, wall = print_budget_projection(s_per_game, s_guess, args.deals,
                                        args.guess_games, args.workers)
     if wall > BUDGET_SECONDS:
-        print("STOP: this setting is projected over the 2h budget. Consult "
-              "the owner. Nothing has been run.", flush=True)
+        print("STOP: this setting is projected over the 2h budget. "
+              "Nothing has been run.", flush=True)
         return
     run_setting(args.habit, args.deals, args.workers, args.guess_games,
                 smoke=False)

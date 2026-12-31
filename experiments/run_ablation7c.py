@@ -6,7 +6,7 @@ opponents TRAIN-side experts (search/expert_rollout.py) and asks whether the
 champion takes fewer points -- against held-out experts (the ISMCTS-hard gym
 7B measured), against the old Phase-5 personalities (continuity), and, via
 run_cbench.py / run_xinxin_match.py `--bot expert-rollout`, against ISMCTS and
-xinxin (the transfer panel).  Pre-registration: PHASE7_PLAN.md Task 7C.
+xinxin (the transfer panel).  Expectations were pre-registered before the runs.
 
 ROWS (this script; deals 100000+ so every field pairs with a BANKED
 incumbent row on identical cards):
@@ -226,7 +226,7 @@ def main():
                   f"-> 500 deals ~{secs / args.deals * 500 / 60:.0f} min, 250 ~{secs / args.deals * 250 / 60:.0f} min")
         return
     if args.run:
-        assert args.workers, "owner-approved worker count required: --workers"
+        assert args.workers, "an explicit worker count is required: --workers"
         run_rows(args.field, args.rows, args.deals, args.workers, partial_path(args.field, tag=args.tag),
                  DEAL_SEED_BASE, args.eqtime_outer, eq_in=args.eqtime_inner)
         report(args.field, args.deals, partial=partial_path(args.field, tag=args.tag),

@@ -1,4 +1,4 @@
-"""Task A3 (PHASE7_PLAN.md): is 50x20 still the right operating point?
+"""World-count sweep: is 50x20 still the right operating point?
 
 WHY, PLAINLY. The champion's search size (50 outer worlds x 20 inner
 re-determinization samples) was chosen when a decision cost ~208 ms. The

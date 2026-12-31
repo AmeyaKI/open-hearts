@@ -135,7 +135,7 @@ def pool_ids(k=DEFAULT_K, salt=POOL_SALT):
     assert len(set(ids)) == int(k)
     assert set(ids).isdisjoint(set(held)), (
         "mixture pool contains HELD-OUT personalities -- the held-out wall "
-        "(PHASE5_PLAN Global Constraints) forbids it")
+        "forbids it")
     return ids
 
 

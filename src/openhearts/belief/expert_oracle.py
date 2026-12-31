@@ -1,6 +1,6 @@
 """Exact expert-policy likelihood and the two 7B ORACLE world sources.
 
-WHAT THIS IS (PHASE7_PLAN.md 7B pre-registration §D3, the catalogue §5
+WHAT THIS IS (the expert catalogue's §5
 interface).  Phase 7B hands the champion the held-out experts' TRUE decision
 rules and asks whether reading such opponents helps once the estimator is not
 starved.  The likelihood here is EXACT: at every opponent decision in a

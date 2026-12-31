@@ -71,7 +71,7 @@ def test_resume_gate_bitwise_and_append_only(tmp_path):
     B); the two must agree bitwise, and B's pre-interrupt lines must survive
     the resume unchanged (append-only, never rewritten).
 
-    NOTE (recorded design decision, per PHASE7_PLAN.md Task F0): whole-file
+    NOTE (recorded design decision): whole-file
     BYTE equality between A's partial and B's partial is NOT the gate --
     completion order across worker processes legitimately varies, so the two
     files can bank their blocks in different orders. The gate is (1) parsed

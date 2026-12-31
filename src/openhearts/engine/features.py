@@ -7,8 +7,7 @@ changes, bump `FEATURES_V` -- never re-purpose an offset.
 Information status (recorded so nobody "fixes" it as a leak): this featurizer
 runs INSIDE search on fully-determinized *imagined* worlds produced by the
 belief sampler -- exactly the information a heuristic playout has today. Real
-player code still receives only a `PlayerView`. See PHASE4_PLAN.md,
-"Architecture unchanged".
+player code still receives only a `PlayerView`.
 
 Rotation
 --------

@@ -1,5 +1,4 @@
-"""Gates for the 7B exact expert likelihood and ORACLE/SIR world sources
-(PHASE7_PLAN.md 7B pre-registration §D7 (i)-(iv))."""
+"""Gates for the 7B exact expert likelihood and ORACLE/SIR world sources."""
 import math
 
 import numpy as np

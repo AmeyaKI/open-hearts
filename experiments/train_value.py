@@ -46,7 +46,7 @@ TWO RECORDED PLAN DEVIATIONS / CORRECTIONS
     quality. The pre-registered PASS/FAIL is still reported VERBATIM on the
     overall number; the mix-split columns are reported next to it, and the
     randomized-mix column is the closest honest estimator comparison
-    available here. This is an evaluation-design artifact for the lead/owner
+    available here. This is an evaluation-design artifact for the reader
     to weigh -- it is deliberately NOT used to redefine the gate.
 
 TASK 6.5: `--data-dir` (distillation labels)
@@ -92,7 +92,7 @@ import gen_value_data as G  # noqa: E402  (player mix + split rules live there)
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, "..", "results")
 DATA_DIR = os.path.join(RESULTS, "value_data")
-GATE_6_5_MSE = 4.0      # PHASE4_PLAN.md Task 6.5 pre-registered gate 1
+GATE_6_5_MSE = 4.0      # pre-registered gate 1
 OUT_DIR = os.path.join(RESULTS, "value_train")
 TXT_PATH = os.path.join(RESULTS, "value_train.txt")
 PNG_PATH = os.path.join(RESULTS, "value_train.png")
@@ -540,7 +540,7 @@ def main():
       "library nondeterminism is NOT ruled out -- float reductions on MPS "
       "and multithreaded CPU BLAS are not guaranteed bit-reproducible, so "
       "byte-identical re-runs are the goal, statistically-identical the "
-      "documented fallback (PHASE4_PLAN.md).")
+      "documented fallback.")
     A("")
     A("## learning curve (MSE over all 4 rotated outputs)")
     A("  epoch    train_mse      val_mse   val_mse_seat0      rows")
@@ -595,8 +595,8 @@ def main():
           "UNWINNABLE ON THESE LABELS. Baseline 3 scores "
           f"{overall['baseline 3: 1 heuristic playout']:.4f} (exactly zero, "
           "asserted) because the label IS that playout. Stated, not "
-          "celebrated: it measures nothing about the net. Per "
-          "PHASE4_PLAN.md Task 6.5 the gate below replaces it.")
+          "celebrated: it measures nothing about the net. "
+          "The gate below replaces it.")
         A(f"  [diagnostic] same comparison on randomized-mix rows only: "
           f"also N/A ({rand_only['MLP (value net)']:.4f} vs "
           f"{rand_only['baseline 3: 1 heuristic playout']:.4f} -- the "
@@ -657,7 +657,7 @@ def main():
       "measures data-generation coupling, not estimator quality. The gate "
       "above is still reported verbatim on the overall number; the "
       "randomized-mix column is the closest honest estimator comparison "
-      "available here. If the gate FAILS, the lead/owner should weigh "
+      "available here. If the gate FAILS, the reader should weigh "
       "whether it failed for this artifact rather than on the merits.")
     A("  (b2) EVEN THE RANDOMIZED-MIX COLUMN FLATTERS BASELINE 3. Those "
       "games deviate from the heuristic only ~10% of plies "

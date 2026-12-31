@@ -53,7 +53,7 @@ def shard_rows():
     rows = _rows_from_shard()
     assert rows is not None, (
         "results/population_data/pop_test_*.npz shards not found -- Task 2's "
-        "generator must have run first (see PHASE5_PLAN.md Task 2)")
+        "generator must have run first")
     assert rows[0].shape[0] >= 10000
     return rows
 

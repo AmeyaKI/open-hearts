@@ -1,6 +1,6 @@
 """Gates for Phase-6 Task A1: the habit dial + the three contextual axes.
 
-WHAT THIS FILE DEFENDS (PHASE6_PLAN Task A1, deliverable 4):
+WHAT THIS FILE DEFENDS:
   (a) every Phase-5 personality gate still passes untouched -- enforced by
       `tests/test_personality.py` being unmodified, plus the explicit
       byte-identity pin below (`test_v1_sampler_is_untouched`);
@@ -275,7 +275,7 @@ def _forced(axis, value, **rest):
 
 
 def test_pin_safe_dump_the_priya_move():
-    """Priya's trick, verbatim from PHASE6_PLAN Ruling 1.
+    """Priya's trick, the worked example the safe-dump rule was written from.
 
     Seat 3 is LAST to a club trick carrying no points and holding Q(clubs)
     and 8(clubs).  The 8 also beats the trick, so BOTH legal cards win it --

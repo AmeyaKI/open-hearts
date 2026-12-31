@@ -79,7 +79,7 @@ def build_our_bot(rng, n_outer, n_inner, bot_kind="honest"):
                                posterior_factory=None)
 
 
-# ---- B1: the ISMCTS rung (ROADMAP post-Phase-7 B1; PHASE7_PLAN.md TASK B1) ----
+# ---- the ISMCTS rung (the domain-aware ISMCTS ladder) ----
 # The stock rung is OpenSpiel's ISMCTS exactly as C-bench 1 ran it. Other rungs
 # plug our heuristic into OpenSpiel's evaluator hooks and/or retune its knobs.
 # The config travels to spawned workers through the environment (JSON), like

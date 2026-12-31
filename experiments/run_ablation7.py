@@ -6,7 +6,7 @@ on deal seeds 100000+, the deals where it already played the Phase-5
 personality gym (results/ablation5_partial.txt) and the stock ISMCTS bot
 (results/cbench_ours-minority_partial.txt).  "How hard is the new exam" is
 therefore a PAIRED three-way comparison on identical cards, and the two
-banked rows cost nothing to rerun.  Pre-registration: PHASE7_PLAN.md Task 7B
+banked rows cost nothing to rerun.  Expectations were pre-registered
 (frozen 2026-08-27 expectations + the 2026-09-05 pre-launch notes D1-D8).
 
 ROWS (config ids stable; append only):
@@ -40,7 +40,7 @@ MODES
   --smoke                plumbing on own `_smoke` paths (2 deals, all rows).
   --probe --workers W    timing at the LAUNCH worker count on OFFSET seeds
                          (+900000; never banks); prints s/game, projection.
-  --run --rows ... --workers W --deals N   the real thing (owner go first).
+  --run --rows ... --workers W --deals N   the real thing.
   --report               summarize banked partials vs every banked row.
 """
 import argparse
@@ -411,7 +411,7 @@ def main():
         probe(args.rows, args.deals, args.workers)
         return
     if args.run:
-        assert args.workers, "owner-approved worker count required: --workers"
+        assert args.workers, "an explicit worker count is required: --workers"
         run_rows(args.rows, args.deals, args.workers, PARTIAL, DEAL_SEED_BASE)
         report(PARTIAL, args.deals, REPORT)
         return

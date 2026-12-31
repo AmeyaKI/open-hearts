@@ -1,7 +1,6 @@
 """The generic block-checkpointed parallel driver, extracted for Phase 7.
 
-WHY THIS EXISTS, PLAINLY (Task F0, PHASE7_PLAN.md, Session Lessons 1+3 from
-PHASE6_PLAN.md). `run_exploit_eval.py` invented a good pattern under
+WHY THIS EXISTS, PLAINLY. `run_exploit_eval.py` invented a good pattern under
 deadline: split a long run into fixed-size BLOCKS of items (deals), run each
 block in a worker process, and append one JSON line per finished block to a
 plain-text partial file so a resumed run can skip blocks it already paid for.

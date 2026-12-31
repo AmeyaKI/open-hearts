@@ -1,7 +1,7 @@
-"""Task F0 straggler-tail probe (PHASE7_PLAN.md, gate ii): does shrinking the
+"""Straggler-tail probe: does shrinking the
 checkpoint block actually shrink idle-core tail time?
 
-WHY, PLAINLY. Session Lesson 1 said a 25-deal block let one worker run 40
+WHY, PLAINLY. An earlier run showed that a 25-deal block let one worker run 40
 minutes alone with seven others idle, because the LAST block dispatched is
 whichever one drew the slowest items, and a bigger block means a bigger
 "whichever one" to wait for. Shrinking the block doesn't remove the

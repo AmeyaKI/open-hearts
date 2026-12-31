@@ -86,7 +86,7 @@ and writes to `results/profiler_train_v2/` + `results/profiler_train_v2.txt`.
 NOTHING about the v1 path changes, and `models/profiler_v1.npz` is neither
 read nor written -- Phase 5's numbers stay reproducible.
 
-WHY RETRAIN AT ALL (the lead's design ruling, recorded).  The entropy curve
+WHY RETRAIN AT ALL (a recorded design decision).  The entropy curve
 asks "what is READING worth as opponents become habitual".  Scoring the
 Phase-5 profiler against v2 opponents would instead measure model STALENESS:
 that net never saw the three contextual axes and never saw an H0 epsilon.  A
@@ -885,7 +885,7 @@ def main():
       f"{'WITHIN' if us_per_call <= 20.0 else 'OVER'} budget")
     A("")
     A("#" * 74)
-    A("## PRE-REGISTERED GATES (PHASE5_PLAN.md Task 3, stated verbatim)")
+    A("## PRE-REGISTERED GATES (stated verbatim)")
     A("##  'GENERIC must beat baselines 1 AND 2 on held-out personalities'")
     A("##  (log-likelihood strictly better, top-1 >= baseline 2 + 5 points)")
     A(f"##  GATE 1  log-likelihood strictly better than baselines 1 AND 2")
@@ -928,7 +928,7 @@ def main():
           "run_entropy_curve.py's job.")
     A("##  If GENERIC cannot beat the heuristic-match baseline on "
       "personalities it")
-    A("##  never saw, the plan says STOP, diagnose, owner review -- the "
+    A("##  never saw, the plan says STOP, diagnose, review -- the "
       "population may")
     A("##  be too heuristic-like or the features too weak.")
     A("#" * 74)

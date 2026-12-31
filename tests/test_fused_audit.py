@@ -77,7 +77,7 @@ def liks(tmp_path_factory):
     """A GENERIC and a CONDITIONED likelihood.
 
     Weights are synthesized for the same reason `tests/test_profiled_search.py`
-    synthesizes them (the trained npz is the lead's artifact, and every
+    synthesizes them (the trained npz is a local artifact, and every
     property here is weight-independent). The CONDITIONED one is not optional
     decoration: it exercises the kernel's params-appending branch, which the
     GENERIC path never touches.

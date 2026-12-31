@@ -41,7 +41,7 @@ def feature_rows():
     rows = _rows_from_shard()
     assert rows is not None, (
         "results/value_data/value_test_*.npz shards not found -- Task 2's "
-        "data generator must have run first (see PHASE4_PLAN.md Task 2)")
+        "data generator must have run first")
     return rows
 
 

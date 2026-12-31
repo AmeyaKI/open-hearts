@@ -1,6 +1,6 @@
 """Phase 7 Task F0: a watchdog that only ever LOGS, never kills anything.
 
-WHY THIS EXISTS, PLAINLY (Session Lessons 1+3, PHASE6_PLAN.md). Long runs used
+WHY THIS EXISTS, PLAINLY. Long runs used
 to be watched by an ad-hoc shell loop that sampled RSS in a terminal and
 nothing else. Twice that wasn't enough: once a laptop was put to sleep mid-run
 and sat 13 hours at zero progress before anyone noticed, and separately a

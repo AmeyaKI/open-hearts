@@ -697,8 +697,8 @@ def main():
         print(f"[probe] {note}", flush=True)
         if projected_wall > BUDGET_SECONDS:
             print(f"\nSTOP: even {n_deals} deals projects "
-                  f"{projected_wall/3600:.2f}h, over the 2h budget. Per the "
-                  "plan the lead must consult the owner. Nothing has been "
+                  f"{projected_wall/3600:.2f}h, over the 2h budget. Review "
+                  "the budget before running. Nothing has been "
                   "run.", flush=True)
             return
 

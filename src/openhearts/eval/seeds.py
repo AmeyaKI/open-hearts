@@ -1,4 +1,4 @@
-"""B0 (ROADMAP post-Phase-7 program, item 1): stable benchmark seat seeds.
+"""Stable benchmark seat seeds.
 
 WHY. Until 2026-09-26 the C-bench and xinxin harnesses seeded our bot's per-seat
 rng from Python's built-in ``hash((config_id, deal_seed, seat))``. That hash is

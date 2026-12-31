@@ -4,7 +4,7 @@ Plays games with a pre-registered mix, deterministically assigned by deal
 seed: seed % 5 < 3 (60%) -> four HeuristicPlayers; else (40%) -> four
 RandomizedHeuristic(epsilon=0.1). Deal seeds are 500000+i -- a fresh range,
 never overlapping the 100000+ ablation seeds (train/eval deal separation is a
-hard rule, see PHASE4_PLAN.md Global Constraints).
+hard rule).
 
 At EVERY ply of every game (52 plies/game: one per card play), for EACH of
 the 4 seats, this records:
@@ -16,7 +16,7 @@ the 4 seats, this records:
 For a fixed (game, ply), the 4 seats' targets sum to 26 minus points already
 taken at that ply (checked as a smoke assertion below).
 
-Efficiency discipline (per PHASE4_PLAN.md): games are played with the
+Efficiency discipline: games are played with the
 existing Python game loop (players are Python objects choosing via
 PlayerView, same as every other experiment script) -- but featurization is
 batched. Each game's 52 pre-play position snapshots are collected into flat
@@ -64,7 +64,7 @@ playout IS the policy that played the game, so playout labels equal outcome
 labels EXACTLY at every ply. `--smoke --target playout` asserts that, and
 also asserts the two label sets DIFFER somewhere in the randomized-mix games.
 
-Why the labels change anything (PHASE4_PLAN.md Task 6.5): outcome labels
+Why the labels change anything: outcome labels
 carry irreducible future randomness; playout labels are the deterministic,
 noise-free quantity the search actually consumes.
 

@@ -193,7 +193,7 @@ def test_gate3_undo_reverts_last_play(tmp_path):
 
 # --------------------------------------------------------------- gate 4
 def test_gate4_advise_mode_records_actual_divergent_play(tmp_path):
-    """--advise mode: the owner's entered card need not match the bot's
+    """--advise mode: the user's entered card need not match the bot's
     suggestion -- confirm the DIVERGENT entry (not the suggestion) is what
     gets recorded."""
     seed = 123123

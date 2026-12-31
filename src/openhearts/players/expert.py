@@ -1,10 +1,10 @@
 """ExpertPlayer — Phase 7A reference implementation of EXPERT_RULEBOOK_DRAFT.md.
 
 WHAT THIS IS.  A rule-following Hearts player whose decisions come from the
-owner-approved expert catalogue: mandatory legality/public-fact/queen
+project's expert catalogue: mandatory legality/public-fact/queen
 reflexes that every expert shares, then bounded, weighted style preferences
 compared stage by stage, then a total fallback that always returns a legal
-card.  The catalogue is the specification; PHASE7_PLAN.md's 7A-1 spec (§2)
+card.  The catalogue is the specification; the implementation spec (§2)
 pins every interpretation the catalogue leaves open.  Where a comment below
 says *interpretation*, that is a pinned choice, numbered in the plan.
 
@@ -33,7 +33,7 @@ earlier one; at each scoring stage all maximizers survive):
   2  mandatory current-point avoidance
   3A L1 opening club; D1 exposed-high-spade disposal
   3B F5 refuse a stranded clean win
-  3C D3/E3 exit retention (FOLLOWS AND DISCARDS ONLY -- owner ruling R1,
+  3C D3/E3 exit retention (FOLLOWS AND DISCARDS ONLY -- ruling R1,
      2026-09-05; on leads the same feature votes at 3D)
   3D weighted planning: L2(xX2,E4) L4 L5 Q1 Q2/Q4 F1(Q6/H3) F2 F4 X1 H4 H5
      D1-ordinary D2(E4) and lead-side exit retention

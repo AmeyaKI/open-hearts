@@ -6,7 +6,7 @@ and `tests/test_fused_audit.py`; nothing here re-tests it.
 
 Weights are SYNTHESIZED (seeded random export, exactly as
 `test_profiled_search.py` does and for the same reason: the trained nets are
-the lead's artifacts and a suite that needs them is red for anyone who has not
+local artifacts and a suite that needs them is red for anyone who has not
 trained). The GAMES are real, played by real `PersonalityPlayer`s, so the
 views, legal masks and observed cards are the genuine article.
 
@@ -287,7 +287,7 @@ def test_collapse_is_loud_not_silent(lik, pids):
 
 # ---------------------------------------------------- (iv) counting alarms
 def test_cap_hit_counter_counts_its_own_firings(lik, pids):
-    """An alarm that can never fire is not an alarm (Session Lesson 8).
+    """An alarm that can never fire is not an alarm.
 
     Two runs over the SAME decisions: one whose ESS target is unreachable
     (every decision must be a cap hit) and one whose target is trivially met

@@ -123,7 +123,7 @@ MIRROR_OPP_CONFIG_ID = 9001
 ROW_NAMES = ["honest-FULL", "honest-CHOICE-strict", "honest-CHOICE-soft",
             "profiled-R", "profiled-RI", "profiled-RIA", "profiled-ORACLE",
             "personality-mirror",
-            # Follow-up row (owner-approved 2026-08-13, appended so existing
+            # Follow-up row (added 2026-08-13, appended so existing
             # config ids stay stable): the true incumbent's constraint-only
             # beliefs + Organ 2's profiled playouts. Tests whether RI's +0.28
             # playout gain STACKS on FULL or was only repairing reading-
@@ -132,7 +132,7 @@ ROW_NAMES = ["honest-FULL", "honest-CHOICE-strict", "honest-CHOICE-soft",
 ROW_CONFIG_ID = {name: 5100 + i for i, name in enumerate(ROW_NAMES)}
 
 BREAK_EVEN = 6.5
-GATE_ORACLE_THRESHOLD = 0.3  # pts/hand; see PHASE5_PLAN's two-sided RL gate
+GATE_ORACLE_THRESHOLD = 0.3  # pts/hand; the two-sided gate fixed before the run
 
 
 # --------------------------------------------------------------- trio table
@@ -525,7 +525,7 @@ def paired_bootstrap_ci(diffs, n_boot=10_000, rng=None):
 # ------------------------------------------------------------------ output
 def print_criteria(rows, diffs_vs_soft):
     print("\n" + "=" * 72, flush=True)
-    print("PRE-REGISTERED CRITERIA (PHASE5_PLAN Task 6):", flush=True)
+    print("PRE-REGISTERED CRITERIA:", flush=True)
     ri_diff = diffs_vs_soft.get("profiled-RI")
     ria_diff = diffs_vs_soft.get("profiled-RIA")
     primary = False
@@ -722,7 +722,7 @@ def main():
                 f"{n_deals} deals per the compute budget rule.")
         if projected_wall > BUDGET_SECONDS:
             print("\nSTOP: even the shrunk deal count is over budget. "
-                  "Consult the owner. Nothing has been run.", flush=True)
+                  "Nothing has been run.", flush=True)
             return
 
     trios = block_trios(n_deals // BLOCK_SIZE)

@@ -3,9 +3,9 @@
 WHAT THIS IS. A terminal tool for logging REAL Hearts games as they are
 played at a real table. House rules only: no passing phase, no shoot-the-
 moon rescoring (standard per-trick scoring), trick 0 leads the 2 of clubs.
-One seat is "known" to the tool -- the owner's seat in `--advise` mode, or
+One seat is "known" to the tool -- the user's seat in `--advise` mode, or
 the bot's own seat in `--seat` mode -- and its hand is entered once at the
-start of the hand. All other seats' plays are transcribed by the owner as
+start of the hand. All other seats' plays are transcribed by the user as
 they happen at the table; this tool never assumes it knows an unseen hand,
 so opponent-entered cards are legality-checked against the WIDEST hand they
 could still hold (every card not yet played and not held by the known seat)
@@ -16,11 +16,11 @@ this tool cannot see (e.g. failing to follow a suit it does not hold).
 
 TWO MODES.
   --advise   The bot (honest-FULL) suggests a card for the known seat; the
-             owner then types in what was ACTUALLY played at the table --
+             user then types in what was ACTUALLY played at the table --
              which may differ from the suggestion. That divergence is the
              whole point: this is an advisor, not an autoplayer.
   --seat     The bot plays the known seat itself and announces its move;
-             the owner transcribes the other three seats' real plays.
+             the user transcribes the other three seats' real plays.
 
 BOT. `HonestSearchPlayer(Level.FULL, n_outer=50, n_inner=20)` -- "honest-
 FULL", the reigning champion (Phase 6). Plain honest belief, no
@@ -342,11 +342,11 @@ def build_arg_parser():
     p = argparse.ArgumentParser(description="Live-play Hearts relay (Task F1).")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--advise", action="store_true",
-                       help="bot advises the known seat; owner enters actual play")
+                       help="bot advises the known seat; user enters actual play")
     group.add_argument("--seat", action="store_true",
                        help="bot plays the known seat itself")
     p.add_argument("--seat-num", type=int, default=0, choices=[0, 1, 2, 3],
-                   help="the known seat: owner's seat (--advise) or bot's "
+                   help="the known seat: user's seat (--advise) or bot's "
                         "seat (--seat)")
     p.add_argument("--seed", type=int, default=None,
                    help="rng seed for the bot and the record's seed field "

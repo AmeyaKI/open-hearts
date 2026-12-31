@@ -57,7 +57,7 @@ THREE CONTRACTS WORTH READING BEFORE EDITING
 THE ORACLE VARIANT IS SIMULATION-ONLY. `seat_params` attaches each seat's TRUE
 personality parameter vector to that seat's features, feeding the CONDITIONED
 profiler (n_in = NF + PARAM_DIM). No deployed bot can know those; it exists to
-measure the ceiling perfect reading would buy (PHASE5_PLAN redesign
+measure the ceiling perfect reading would buy (redesign of
 2026-08-13). Nothing in `src/` may construct it from a GameState -- only an
 experiment that already knows the table may pass it in.
 """

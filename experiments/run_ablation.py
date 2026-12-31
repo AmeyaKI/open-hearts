@@ -273,7 +273,7 @@ def main():
         return
     if probe[1] > 12 * 3600:
         print(f"\nSTOP: estimated runtime {probe[1]/3600:.2f}h exceeds the "
-              "~12 hour budget. Per the plan, the project owner chooses the "
+              "~12 hour budget. The person launching the run chooses the "
               "run sizes -- not this script. Nothing has been shrunk.",
               flush=True)
         return

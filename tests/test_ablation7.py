@@ -1,4 +1,4 @@
-"""7B script gates (PHASE7_PLAN.md 7B §D7 (v)-(vi)): the smoke run on its
+"""Script gates for run_ablation7: the smoke run on its
 own `_smoke` paths, the held-out wall on every line the script prints, and
 the banked-partial readers."""
 import os

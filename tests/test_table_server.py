@@ -442,4 +442,4 @@ def test_live_table_needs_a_leader_when_no_known_hand_holds_2c(api):
     st = api.post("/api/play", {"card": "2c"})
     assert st["to_play"] == 3 and st["table_turn"]
     st = api.post("/api/play", {"card": st["candidates"][0]})
-    assert st["to_play"] == 0 and st["human_turn"] and st["advice"] is not None   # the owner is coached
+    assert st["to_play"] == 0 and st["human_turn"] and st["advice"] is not None   # the human seat is coached

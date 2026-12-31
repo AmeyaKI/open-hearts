@@ -1,4 +1,4 @@
-"""B1 tuning (PHASE7_PLAN.md TASK B1): coordinate descent over OpenSpiel ISMCTS
+"""ISMCTS tuning: coordinate descent over OpenSpiel ISMCTS
 knobs on TUNING deals 300000+ (a fresh stream never used for evaluation).
 
 Objective: the ISMCTS seats' mean points per hand in the ours-minority protocol

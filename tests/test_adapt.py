@@ -5,7 +5,7 @@ TWO CLASSES OF TEST, deliberately separated (the precedent is
 
 * STRUCTURAL tests run on a SYNTHESIZED conditioned net (seeded random weights
   exported through `npz_io.save_npz`), so they are always green in CI and
-  never depend on the lead's training artifacts: pool hygiene (never a
+  never depend on locally trained artifacts: pool hygiene (never a
   held-out id), log-space stability over a long match, the weight floor,
   truth-safety of the adapted likelihood, and drop-in compatibility with
   `search/profiled.py`'s factory.

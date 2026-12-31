@@ -756,7 +756,7 @@ def build_report(smoke=False):
         A("")
 
     A("#" * 74)
-    A("## PRE-REGISTERED EXPECTATIONS (PHASE7_PLAN.md Task A1), VERBATIM")
+    A("## PRE-REGISTERED EXPECTATIONS, VERBATIM")
     for text, ok, note in _judge(data):
         A(f"##  [{'PASS' if ok else 'FAIL' if ok is False else 'N/A '}] {text}")
         A(f"##        {note}")
@@ -828,7 +828,7 @@ def _judge(data):
             f"{100*recovered:.0f}% of the {gap:.3f} gap; "
             f"CONFIRMS={confirms} FALSIFIES={falsifies}")
     out.append((PRE_REGISTERED[2], None, "; ".join(verdicts) +
-                " -- the owner reads the verdict against these numbers and "
+                " -- the verdict is read against these numbers and "
                 "against the GO-MCTS frontier stake; this line reports, it "
                 "does not decide."))
     return out

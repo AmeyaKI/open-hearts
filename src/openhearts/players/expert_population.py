@@ -7,7 +7,7 @@ lives here so that the frozen contract is one file: the field order, the draw
 order, the seed derivation, and the train/held-out split.  The policy itself
 (what an expert does with its record) is `players/expert.py`.
 
-FROZEN CONTRACTS (PHASE7_PLAN.md, 7A-1 spec §3, owner-approved 2026-09-05):
+FROZEN CONTRACTS (frozen 2026-09-05):
 
 * `ExpertParams` field order == draw order.  New fields APPEND only; a new
   draw stream is a new schema version under a NEW master seed (Phase 6's v2
@@ -21,7 +21,7 @@ FROZEN CONTRACTS (PHASE7_PLAN.md, 7A-1 spec §3, owner-approved 2026-09-05):
   a hash of the id, so the id carries no information about the record and an
   index split is as blind as a random one.
 
-THE WALL.  The owner edits the rule catalogue and must never see a held-out
+THE WALL.  Whoever edits the rule catalogue must never see a held-out
 record.  Enforcement here is one assertion plus discipline: `dump_params`
 refuses held-out ids, and `repr()` of a held-out record prints the id only.
 Anyone can recompute a record from the master seed; the discipline is that

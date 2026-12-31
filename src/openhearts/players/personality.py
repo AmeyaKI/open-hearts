@@ -287,7 +287,7 @@ NEW_AXES_V2 = ("safe_dump", "void_engineer", "feed_leader")
 _V1_EPSILON_RANGE = (0.03, 0.25)
 _V1_TEMPERATURE_RANGE = (0.35, 1.30)
 
-# PRE-REGISTERED dial settings (PHASE6_PLAN Task A1).  Only these two axes
+# PRE-REGISTERED dial settings.  Only these two axes
 # move; everything else is invariant across settings by construction.
 #
 #   H0  near-deterministic habits: eps 0.005-0.02 (one whim in ~70 decisions
@@ -356,7 +356,7 @@ def sample_personality_v2(personality_seed: int,
 
 
 # --- population constructors for the 6A curve experiment -------------------
-# FRESH seed ranges, documented (PHASE6_PLAN Task A1 deliverable 3).  Phase 5
+# FRESH seed ranges, documented.  Phase 5
 # used master_seed 314159 with 200/50; Phase 6's v2 population uses its own
 # master seed so that no Phase-5 held-out id is silently reused as a Phase-6
 # TRAIN id (which would breach the held-out wall retroactively).  Overlap with

@@ -7,7 +7,7 @@ not import it, so `import openhearts.opponent` works in a torch-free install.
 Weights leave here as a flat float64 `.npz` (`export_npz`) and are read back
 by the torch-free `npz_io.load_npz` / `infer.py`'s numba kernel.
 
-Model v1 (per PHASE5_PLAN.md Task 3): MLP n_in -> 256 -> 128 -> 52, ReLU,
+Model v1: MLP n_in -> 256 -> 128 -> 52, ReLU,
 cross-entropy over LEGAL moves only, Adam, early stopping on val loss.
 
     GENERIC      n_in = NF                (333)  -- the deployment model

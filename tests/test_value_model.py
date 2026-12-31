@@ -45,8 +45,7 @@ def test_export_load_forward_matches_torch(tmp_path):
     with torch.no_grad():
         ref = m(torch.from_numpy(X)).numpy().astype(np.float64)
     got = forward_numpy(w, X)
-    # The plan's stated gate is RELATIVE agreement <= 1e-6 (PHASE4_PLAN.md
-    # Task 4). The absolute check is a loose sanity companion, not the gate:
+    # The stated gate is RELATIVE agreement <= 1e-6. The absolute check is a loose sanity companion, not the gate:
     # at a 6.5-point output scale, torch's float32 accumulation alone costs
     # ~3e-6 absolute (~5e-7 relative), so no float32 reference can meet 1e-6
     # ABSOLUTE here -- that number would be measuring float32, not the export.

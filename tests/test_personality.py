@@ -1,4 +1,4 @@
-"""Gates for the Phase-5 personality population (PHASE5_PLAN Task 1).
+"""Gates for the Phase-5 personality population.
 
 Four pre-registered gates, verbatim from the plan:
   (a) legality fuzz over >=200 personalities, scores sum to 26;

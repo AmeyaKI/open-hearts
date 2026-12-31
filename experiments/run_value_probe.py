@@ -10,7 +10,7 @@ It answers two questions on the same sampled decisions:
 
 Why the timing half is as load-bearing as the agreement half: the value net v1
 FAILED its pre-registered MSE gate against a single heuristic playout (Task 3
-results block), and the owner is proceeding under option (c) -- the remaining
+results block), and the project proceeded under option (c) -- the remaining
 case for the net is SPEED at equal compute, i.e. the same wall clock spent on
 more worlds. A horizon that agrees 85% of the time at 10x the speed is a good
 trade; one that agrees 85% at 1.5x is not. So read the two columns together.
@@ -197,7 +197,7 @@ def main():
     add("")
     add("agreement is with horizon=None on the SAME decision and the same "
         "sampled worlds; 1.000 for the None row by construction.")
-    add("PRE-REGISTERED EXPECTATION (PHASE4_PLAN.md, Task 5, verbatim):")
+    add("PRE-REGISTERED EXPECTATION (verbatim):")
     add(f'  "{PREREG}"')
     add("Reported against it clause by clause, nulls included. "
         f'"Large majority" is read as agreement >= {MAJORITY:.2f}, fixed here '

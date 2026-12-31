@@ -1,4 +1,4 @@
-"""Task A2 (PHASE7_PLAN.md): WHERE does the exploiter earn its +0.198?
+"""Deviation probe: WHERE does the exploiter earn its +0.198?
 
 WHY, PLAINLY. The R1v verdict says a student of our bot takes +0.198
 pts/hand off it, and the points ARRIVE in tricks 10-13 (the endgame trade).
@@ -270,7 +270,7 @@ def report(all_records, decisions, singles, games, pts, wall, workers):
       f"5-9 = {mid:.1%}, tricks 10-13 = {end:.1%}")
     a(f"DECISION RULE: >50% in tricks 5-9 -> 7D-3b window/knobs are "
       f"redesigned before its pre-registration is frozen. Verdict input: "
-      f"{'REDESIGN' if mid > 0.5 else '3b window stands (pending owner read)'}")
+      f"{'REDESIGN' if mid > 0.5 else '3b window stands (pending review)'}")
     text = "\n".join(lines)
     print(text)
     with open(OUT, "w") as f:

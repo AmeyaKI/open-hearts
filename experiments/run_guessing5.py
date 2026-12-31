@@ -17,7 +17,7 @@ personalities from Task 1's split, whose games never entered a training shard
   PROFILER       the Task-3 GENERIC net's P(observed card | replayed view).
   PROFILER-ORACLE the CONDITIONED net + each seat's TRUE personality params.
                  DEPLOYMENT-IMPOSSIBLE, simulation-cheap: the reading ceiling
-                 (PHASE5_PLAN redesign 2026-08-13).
+                 (redesign of 2026-08-13).
 
 GAMES AND SEEDS.  Games are played here, not read from a record file: seeds
 960000+ (a FRESH block, distinct from Task 3's 950000+ held-out evaluation

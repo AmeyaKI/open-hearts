@@ -1,4 +1,4 @@
-"""Gates for the Phase-7A ExpertPlayer (PHASE7_PLAN.md 7A-1 spec §4, G1–G4).
+"""Gates for the ExpertPlayer (G1–G4).
 
 G1 engine agreement + reachable fixtures; G2 rule/combined-policy tests
 including the review's C1–C7; G3 total action coverage; G4 facts, hidden-

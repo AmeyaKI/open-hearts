@@ -1,4 +1,4 @@
-"""Gates for the 7C expert-rollout search player (PHASE7_PLAN.md Task 7C):
+"""Gates for the expert-rollout search player:
 reduction (empty pool == incumbent, bitwise), belief hygiene (world set
 untouched), fused/grouping off, held-out wall on the pool, branch isolation
 with CRN coupling, legality, view-only rollouts."""

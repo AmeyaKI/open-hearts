@@ -142,8 +142,8 @@ def main():
         print("\nWARNING: sampler failure rate / attempts exceed thresholds:")
         for w in warnings:
             print(f"  {w}")
-        print("Per the plan: do not silently implement fixes. Consult the "
-              "project owner about which planned fix to apply "
+        print("Do not silently implement fixes. Decide which planned fix "
+              "to apply first "
               "(most-constrained-first is the first choice).")
     else:
         print("\nNo threshold violations: failure rate stayed under "
