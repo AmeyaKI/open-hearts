@@ -16,6 +16,7 @@ This repository holds the bot, the browser table, and the full research record b
 - [Engineering](#engineering)
 - [Repository map](#repository-map)
 - [Further reading](#further-reading)
+- [License](#license)
 
 ## Play it in two minutes
 
@@ -116,7 +117,7 @@ OPENHEARTS_NO_JIT=1 python -m pytest -q  # pure-Python reference paths
 | [`src/openhearts/eval/`](src/openhearts/eval) | Match harness, paired statistics and seeding |
 | [`experiments/`](experiments) | Every benchmark and experiment, [indexed here](experiments/README.md) |
 | [`tests/`](tests) | Test suite, run in both compiled and reference modes |
-| [`docs/`](docs) | Research log, benchmark registry, charts and screenshots |
+| [`docs/`](docs) | Technical report, research log, benchmark registry, charts and screenshots |
 
 ## Further reading
 
@@ -124,3 +125,10 @@ OPENHEARTS_NO_JIT=1 python -m pytest -q  # pure-Python reference paths
 - **[Research log](docs/RESEARCH_LOG.md)**: the complete record, phase by phase, with every result table, chart, null result and known limitation.
 - **[Benchmark registry](docs/BENCHMARK_REGISTRY.md)**: every opponent, exactly how it was configured, and the approved wording for each result.
 - **[Experiments index](experiments/README.md)**: which script produced which result.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+- [`experiments/xinxin_knoshooting.patch`](experiments/xinxin_knoshooting.patch) modifies a file from [OpenSpiel](https://github.com/google-deepmind/open_spiel), which is licensed under Apache-2.0, and is provided under that license.
+- The outside programs used as opponents are downloaded and built by the scripts in [`scripts/`](scripts). They are not distributed in this repository and keep their own licenses, which the [benchmark registry](docs/BENCHMARK_REGISTRY.md) lists.

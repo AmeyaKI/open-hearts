@@ -68,7 +68,7 @@ Most scripts are run from the repository root, for example `.venv/bin/python exp
 |---|---|
 | [`run_cbench.py`](run_cbench.py) | Matches against OpenSpiel's ISMCTS bot; needs a separate environment with `pyspiel` installed. |
 | [`run_xinxin_match.py`](run_xinxin_match.py) | Matches against xinxin; needs a source-built OpenSpiel with xinxin and the local patch below. |
-| [`xinxin_knoshooting.patch`](xinxin_knoshooting.patch) | Local patch to OpenSpiel's xinxin bot enabling its own no-shooting-the-moon rule, so it optimizes the objective we score. |
+| [`xinxin_knoshooting.patch`](xinxin_knoshooting.patch) | Local patch to OpenSpiel's xinxin bot enabling its own no-shooting-the-moon rule, so it optimizes the objective we score. It modifies an OpenSpiel file and is provided under OpenSpiel's Apache-2.0 license. |
 | [`tune_ismcts.py`](tune_ismcts.py) | Tunes OpenSpiel ISMCTS settings on separate tuning deals, to give that opponent a fair chance. |
 | [`cbench/`](cbench/) | Package of OpenSpiel bridge code: `adapter.py` links our engine to OpenSpiel's Hearts game, `evaluators.py` adds Hearts-aware evaluators for ISMCTS. |
 
