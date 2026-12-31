@@ -25,8 +25,8 @@ Last reviewed: 2026-09-29. Updated 2026-12-28 with the December 2026 follow-up r
 |---|---|
 | Machine | one Apple M5 Max (18 cores, 128 GB), macOS 26.6.2 — the only valid bench: x86 fails the project's bitwise tripwires by 1 ULP (ci-probe branch) |
 | Project venv | Python 3.12.4, numpy 2.4.6, numba 0.66.0 (fused kernel bitwise-gated against the Python path) |
-| pyspiel venv (C-bench, xinxin) | Python 3.12.12, numpy 2.5.3, open_spiel 2.0.2 built from source (google-deepmind/open_spiel @ 4840189, 2026-08-31) with `OPEN_SPIEL_BUILD_WITH_XINXIN=ON`; recipe `scripts/build_xinxin.sh`; rebuilt per session through September 2026. The December 2026 rows used a rebuild at open_spiel @ 4956843, on which 36 deals of the stable-seed stock row were replayed twice and matched the September record on every deal |
-| Seeds | Deals: `seed_base + i` (100000+ for banked rows; probes/smokes ≥ 900000). Our seat rngs since 2026-09-26 (B0): `openhearts.eval.seeds.bench_seat_seed` (SplitMix64 `derive_seed`, domain 6, harness id 1 = C-bench, 2 = xinxin; header token `seeds=stable-v1`). **Rows banked before 2026-09-26 used Python's per-process-salted `hash()` for seat seeds: honest samples, not game-replayable.** Internal harnesses (ablation5/7/7c, exploit) use `numpy.default_rng([config_id, block])` or `derive_seed`, which are stable. |
+| pyspiel venv (OpenSpiel ISMCTS and xinxin matches) | Python 3.12.12, numpy 2.5.3, open_spiel 2.0.2 built from source (google-deepmind/open_spiel @ 4840189, 2026-08-31) with `OPEN_SPIEL_BUILD_WITH_XINXIN=ON`; recipe `scripts/build_xinxin.sh`; rebuilt per session through September 2026. The December 2026 rows used a rebuild at open_spiel @ 4956843, on which 36 deals of the stable-seed stock row were replayed twice and matched the September record on every deal |
+| Seeds | Deals: `seed_base + i` (100000+ for banked rows; probes/smokes ≥ 900000). Our seat rngs since 2026-09-26: `openhearts.eval.seeds.bench_seat_seed` (SplitMix64 `derive_seed`, domain 6, harness id 1 = OpenSpiel ISMCTS, 2 = xinxin; header token `seeds=stable-v1`). **Rows banked before 2026-09-26 used Python's per-process-salted `hash()` for seat seeds: honest samples, not game-replayable.** Internal harnesses (ablation5/7/7c, exploit) use `numpy.default_rng([config_id, block])` or `derive_seed`, which are stable. |
 | Statistics | Paired per-deal differences on identical deal seeds, 4 rotations (or 14 seatings), percentile bootstrap 95% CI over deals (`openhearts.eval.stats.bootstrap_ci`); Wilcoxon signed-rank reported where the literature uses it. Deal pairing removes deal luck; it does NOT pair search dice across bots (each bot has its own seat stream). |
 
 ## TallyHearts versions
@@ -36,9 +36,9 @@ The product name **TallyHearts** (2026-11-06) refers to the shipped honest-FULL 
 | Version | Settings | Cost (s/decision, 12-worker contended unless noted) | Status |
 |---|---|---|---|
 | **honest-FULL 50×20 fused** (shipped) | exact belief table (Level.FULL), 50 outer worlds × 20 inner re-determinizations, fused kernel (bitwise-gated), grouping off, no posterior reading | 0.026–0.027 | shipped since Phase 6; exploitability +0.198 (+0.068, +0.327) champion-side, minor leak |
-| honest-FULL unfused | same, Python path | 0.145 (C-bench 1 protocol ran it unfused) | bitwise identical to fused; historical |
-| 200×20 / 100×50 fused | 7D-V0 candidates | 0.105 / 0.115 (heuristic field) | **not adopted** (2026-09-26): ~0.15 pts/hand better on every field, significant only vs heuristics |
-| expert-rollout 50×20 | train experts as opponent playout policy (7C) | 0.22–0.25 | retired: null on all four fields, loses to equal-time control |
+| honest-FULL unfused | same, Python path | 0.145 (the first OpenSpiel ISMCTS match ran it unfused) | bitwise identical to fused; historical |
+| 200×20 / 100×50 fused | larger-search candidates | 0.105 / 0.115 (heuristic field) | **not adopted** (2026-09-26): ~0.15 pts/hand better on every field, significant only vs heuristics |
+| expert-rollout 50×20 | train experts as opponent playout policy | 0.22–0.25 | retired: null on all four fields, loses to equal-time control |
 | ISMCTS-in-our-harness | — | — | none; we never ship a tree searcher |
 
 ## Opponents
@@ -71,17 +71,17 @@ The product name **TallyHearts** (2026-11-06) refers to the shipped honest-FULL 
   - 32-field records, SplitMix from master 7,070,707.
   - Ids 1–200 are for training, 201–250 are held out; held-out parameters are never inspected during development.
 - **Source and license:** this repo (`expert_population.py`, `expert.py`), corpus pin `3e73a45e…ee80`.
-- **Settings:** 20 held-out trios (7B blocks), deals 100000+.
+- **Settings:** 20 held-out trios, deals 100000+.
 - **Seeds and replay:** `derive_seed`; replayable.
-- **Evidence class:** our own gym, **ISMCTS-hard** (4.761 ≈ C-bench 4.769 on 500 deals).
-- **Result:** honest-FULL **4.761 (4.553, 4.972)** vs held-out experts (7B, 500 deals).
+- **Evidence class:** our own gym, **ISMCTS-hard** (4.761 ≈ 4.769 against stock ISMCTS on 500 deals).
+- **Result:** honest-FULL **4.761 (4.553, 4.972)** vs held-out experts (500 deals).
 - **Compositions and tests:** 1v3 rotated; `tests/test_expert.py` (56), `tests/test_expert_population.py` (15).
 
 ### OpenSpiel generic ISMCTS
 
 - **What it is:** `open_spiel.python.algorithms.ismcts.ISMCTSBot`, `uct_c=2.0`, `max_simulations=1000`, `RandomRolloutEvaluator(n_rollouts=1)`; stock, untuned, no domain knowledge. **A generic baseline, never "frontier" or "a model".**
 - **Source and license:** google-deepmind/open_spiel @ 4840189 (Apache-2.0) via `experiments/run_cbench.py`; adapter `experiments/cbench_adapter` (see `run_cbench.py` imports).
-- **Settings:** 1,000 sims; also 3,000 / 10,000 (A4 curve).
+- **Settings:** 1,000 sims; also 3,000 / 10,000 (compute curve).
 - **Seeds and replay:** fully seeded (`np.random.RandomState(seed)`, same seat seed as ours). **Game-replayable since 2026-09-26** (run 1: two 12-worker processes byte-identical on 20 deals).
 - **Evidence class:** our own measurement; OpenSpiel publishes no Hearts strength figures.
 - **Result (canonical wording):**
@@ -89,13 +89,13 @@ The product name **TallyHearts** (2026-11-06) refers to the shipped honest-FULL 
   > Canonical: *"On 1,000 matched no-pass/no-moon deals, we beat OpenSpiel's stock, untuned generic ISMCTS baseline configured with 1,000 simulations and one random rollout (4.70 vs 7.10 points/hand; lower is better)."*
 
   - Majority: 5.77 vs 8.70.
-  - Compute-robust: ISMCTS@1k/3k/10k → ours 5.02/5.18/5.19, n.s. (A4).
+  - Compute-robust: ISMCTS@1k/3k/10k → ours 5.02/5.18/5.19, n.s.
   - **Stable-seed replication** (ours-minority, 500 deals, seeds 100000+, 2026-09-26/27, `results/cbench_ours-minority_stableseed.txt`): ours 4.901, ISMCTS 7.033; replication 4.901 vs banked 4.769 on n=500 deals; replication − banked = +0.132 (-0.139, +0.405), within the pre-registered 0 ± 0.3 and n.s. **This replication is the canonical, replayable reference for the 1v3 C-bench figure.**
 - **Compositions and tests:** ours-minority (1v3), ours-majority (3v1), rotated; `tests/test_cbench.py`.
 
 ### OpenSpiel ISMCTS, domain-aware rungs
 
-- **What it is:** a ladder of stronger ISMCTS opponents (B1), **built by us from OpenSpiel's algorithm**: no Hearts-tuned ISMCTS player exists publicly (verified 2026-09-27). OpenSpiel's `ISMCTSBot` is unchanged, with `experiments/cbench/evaluators.py::HeuristicRolloutEvaluator` in its two hooks:
+- **What it is:** a ladder of stronger ISMCTS opponents, **built by us from OpenSpiel's algorithm**: no Hearts-tuned ISMCTS player exists publicly (verified 2026-09-27). OpenSpiel's `ISMCTSBot` is unchanged, with `experiments/cbench/evaluators.py::HeuristicRolloutEvaluator` in its two hooks:
   - rung 1 = random rollout with held-out-tuned knobs;
   - rung 2 = our Phase-1 heuristic as the rollout;
   - rung 3 = rollout + heuristic move prior (ε=0.25) with PUCT;
@@ -136,7 +136,7 @@ The product name **TallyHearts** (2026-11-06) refers to the shipped honest-FULL 
 - **What it is:** the field's reference Hearts program (UCT-based, 25 years), via OpenSpiel's `bots/xinxin` wrapper.
   - Plays no-pass natively.
   - No-moon via its **native `kNoShooting` flag**, enabled by `experiments/xinxin_knoshooting.patch` (20 lines; rules config, not a strength change; disclosed in every header).
-- **Source and license:** nathansttt/hearts @ 6ba1154 (2020-08-14), **as cloned at HEAD by OpenSpiel's `install.sh`; not pinned by us until 2026-09-26 (B0), when the commit was recorded**. GPL-3.0 (LICENSE in the checkout); wrapper Apache-2.0.
+- **Source and license:** nathansttt/hearts @ 6ba1154 (2020-08-14), **as cloned at HEAD by OpenSpiel's `install.sh`; not pinned by us until 2026-09-26, when the commit was recorded**. GPL-3.0 (LICENSE in the checkout); wrapper Apache-2.0.
 - **Settings:** paper config: 2,000 runs, 50 worlds, C = 0.4, threads off; Release build.
 - **Seeds and replay:** **uncontrollable**: the wrapper exposes no seed knob. Our seats are stable since 2026-09-26, but games are NOT replayable. Between-run noise measured **−0.050 (−0.304, +0.197)** on 500 deals (2026-09-25 rerun vs banked).
 - **Evidence class:** published program (Sturtevant). The GO-MCTS paper reports beating it by 1.74 pts/hand WITH passing+moon: method-comparable only, never number-comparable. Our measurement is independent.
@@ -182,7 +182,7 @@ The product name **TallyHearts** (2026-11-06) refers to the shipped honest-FULL 
 
 | Banked row | Seat seeds | Replayable? | Note |
 |---|---|---|---|
-| C-bench ours-minority / ours-majority 1,000 deals (2026-08-2x) | salted `hash()` | no (statistically valid sample) | A3 env-check on a rebuilt venv: +0.170 (−0.233, +0.582) n.s. on 250 deals; the 2026-09-26/27 stable-seed replication supersedes it as the canonical reference |
+| OpenSpiel ISMCTS ours-minority / ours-majority 1,000 deals (2026-08-2x) | salted `hash()` | no (statistically valid sample) | environment check on a rebuilt venv: +0.170 (−0.233, +0.582) n.s. on 250 deals; the 2026-09-26/27 stable-seed replication supersedes it as the canonical reference |
 | xinxin tier 1 / tier 2 (2026-08-29) | salted `hash()` on our seats; xinxin unseeded | no | 2026-09-25 same-deal rerun: −0.050 (−0.304, +0.197); run noise small |
 | ablation5 / ablation7 / ablation7c / exploit rows | `numpy.default_rng([config, block])` / `derive_seed` | yes (block-level) | fused kernel bitwise vs Python path; NO_JIT identical |
-| every row since 2026-09-26 | `seeds=stable-v1` | C-bench: yes; xinxin: our seats only | header token enforced by both harnesses |
+| every row since 2026-09-26 | `seeds=stable-v1` | OpenSpiel ISMCTS: yes; xinxin: our seats only | header token enforced by both harnesses |
